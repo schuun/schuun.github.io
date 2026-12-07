@@ -93,10 +93,6 @@ footer p{font-size:11px;color:#cbbbc4}footer small{font-size:9px;color:var(--mut
 /* Updated contact QR and people-first SEO information */
 .top-contact{margin:0 auto 24px}
 .top-contact-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.facebook-link{font-size:11px;font-weight:800;color:#ffb3c5;text-decoration:underline;text-underline-offset:4px}
-.qr-link{width:156px;min-width:156px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:9px;border:1px solid #ff83a288;border-radius:12px;background:#09070b99}
-.zalo-qr{display:block;width:100%;height:auto;border-radius:6px;background:white}
-.qr-link small{font-size:9px;line-height:1.4;color:var(--muted);text-align:center}
 .seo-box{margin-top:24px;margin-bottom:30px;padding:28px 30px;border:1px solid #ff648b55;border-radius:16px;background:linear-gradient(145deg,#21111d,#100c12)}
 .seo-box h2{margin-bottom:12px}
 .seo-box h3{font-size:14px;margin:22px 0 8px;color:#ffb3c5}
@@ -105,5 +101,5 @@ footer p{font-size:11px;color:#cbbbc4}footer small{font-size:9px;color:var(--mut
 .seo-box li{padding:3px 0}
 .seo-box a{color:#ff9db5;text-decoration:underline;text-underline-offset:3px}
 .seo-box .seo-keywords{padding:12px 14px;border-radius:9px;background:#ff315f12;border:1px solid #ff648b33}
-@media(max-width:760px){.top-contact{margin:0 14px 14px}.qr-link{width:120px;min-width:120px}.seo-box{margin-left:14px;margin-right:14px;padding:20px}}
-@media(max-width:560px){.top-contact{align-items:center}.top-contact-actions{gap:9px}.top-contact .primary,.facebook-link{font-size:9px}.qr-link{width:94px;min-width:94px;padding:6px}.qr-link small{font-size:8px}.seo-box p,.seo-box li{font-size:10px}}
+@media(max-width:760px){.top-contact{margin:0 14px 14px}.seo-box{margin-left:14px;margin-right:14px;padding:20px}}
+@media(max-width:560px){.top-contact{align-items:center}.top-contact-actions{gap:9px}.top-contact .primary{font-size:9px;padding:10px}.seo-box p,.seo-box li{font-size:10px}}
