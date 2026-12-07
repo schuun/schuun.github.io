@@ -1,37 +1,213 @@
-const KEY={users:"sc_users",orders:"sc_orders",services:"sc_services",session:"sc_session"};
-const seed=[
-["egg1","COMBO TRỌN GÓI HOẶC LẺ","Thợ săn trứng Gà Mờ bậc III II I",29,"👑"],
-["egg2","COMBO TRỌN GÓI HOẶC LẺ","Thợ săn trứng Triễn Vọng bậc III II I",29,"👑"],
-["egg3","COMBO TRỌN GÓI HOẶC LẺ","Thợ săn trứng Chuyện Nghiệp IV III II I",88,"👑"],
-["egg4","COMBO TRỌN GÓI HOẶC LẺ","Thợ săn trứng Lành Nghề bậc IV III II I",88,"👑"],
-["egg5","COMBO TRỌN GÓI HOẶC LẺ","Thợ săn trứng Kỳ Cựu bậc V IV III II I",139,"👑"],
-["egg6","COMBO TRỌN GÓI HOẶC LẺ","Thợ săn trứng Bậc Thầy bậc V IV III II I",159,"👑"],
-["night1","COMBO LẺ NGÀY","10 Ác mộng",38,"⭐"],
-["night2","COMBO LẺ NGÀY","10 Hỗn Mang",68,"⭐"],
-["night3","COMBO LẺ NGÀY","20 Hỗn Mang (Best seller)",119,"⭐"],
-["night4","COMBO LẺ NGÀY","50 Hỗn Mang",289,"⭐"],
-["care","COMBO CHĂM ẠC NGÀY","Combo chăm acc ngày (Best seller) · Chạy full thanh năng động ngày; chăm gia viên và hoàn thành 3 nhiệm vụ event gia viên ngày; trộm trứng 6 game Hỗn Mang",39,"⚡"],
-["coin","DỊCH VỤ KHÁC","FAM xu trứng 1M xu",19,"🪙"],
-["maze","DỊCH VỤ KHÁC","Vượt mê cung thử thách (1 mê cung)",8,"📍"],
-["green","DỊCH VỤ KHÁC","NHIỆM VỤ xanh lá phụ (1 nhiệm vụ)",8,"🍃"],
-["level","DỊCH VỤ KHÁC","Cày cấp độ từ Lv.1 đến Lv.50",99,"📈"],
-["holo","DỊCH VỤ KHÁC","Đánh Holo 4 sao (1 trận)",25,"⭐"]];
-const groups={"COMBO TRỌN GÓI HOẶC LẺ":"👑","COMBO LẺ NGÀY":"🎁","COMBO CHĂM ẠC NGÀY":"⚡","DỊCH VỤ KHÁC":"🌟"};
-const $=id=>document.getElementById(id), read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>localStorage.setItem(k,JSON.stringify(v)), services=()=>read(KEY.services,seed), orders=()=>read(KEY.orders,[]), users=()=>read(KEY.users,[]);
-let me=null,mode="login",chosen=null;
-const money=n=>Number(n).toLocaleString("vi-VN")+"k", safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2400)}
-function renderServices(){const list=services();$("serviceGroups").innerHTML=Object.entries(groups).map(([g,icon])=>{let items=list.filter(x=>x[1]===g);return items.length?`<article class="service-card ${g.includes("CHĂM")||g==="DỊCH VỤ KHÁC"?"wide":""}"><div class="card-title">${icon}　${g}</div>${items.map(s=>`<div class="service-row"><span>${s[4]}</span><span class="service-name">${safe(s[2])}</span><b class="price">${money(s[3])}</b><button class="order" data-order="${s[0]}">Đặt đơn</button></div>`).join("")}</article>`:""}).join("");document.querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>openOrder(b.dataset.order))}
-function openAuth(m){mode=m;$("authTitle").textContent=m==="login"?"Đăng nhập":"Tạo tài khoản";$("nameWrap").classList.toggle("hide",m==="login");$("nameInput").required=m==="register";$("authSubmit").textContent=m==="login"?"Đăng nhập":"Đăng ký";$("switchText").firstChild.textContent=m==="login"?"Chưa có tài khoản? ":"Đã có tài khoản? ";$("switchAuth").textContent=m==="login"?"Đăng ký":"Đăng nhập";$("authError").textContent="";$("authModal").classList.remove("hide")}
-function closeModal(n){$(n+"Modal").classList.add("hide")}
-function openOrder(id){if(!me){openAuth("login");toast("Hãy đăng nhập trước khi đặt đơn.");return}chosen=services().find(s=>s[0]===id);$("chosen").innerHTML=`<b>${safe(chosen[2])}</b><strong>${money(chosen[3])}</strong>`;$("orderModal").classList.remove("hide")}
-function label(s){return({pending:"Chờ xử lý",working:"Đang thực hiện",done:"Hoàn thành",cancel:"Đã hủy"})[s]}
-function show(){let logged=!!me;$("loginBtn").classList.toggle("hide",logged);$("registerBtn").classList.toggle("hide",logged);$("logoutBtn").classList.toggle("hide",!logged);$("who").textContent=logged?me.name:"";$("account").classList.toggle("hide",!logged);$("admin").classList.toggle("hide",!logged||me.role!=="admin");if(!logged)return;$("profileName").textContent=me.name;$("profileEmail").textContent=me.email;$("avatar").textContent=me.name[0].toUpperCase();$("role").textContent=me.role==="admin"?"Quản trị viên":"Khách hàng";renderMy();if(me.role==="admin")renderAdmin()}
-function renderMy(){let mine=orders().filter(o=>o.email===me.email).reverse();$("myCount").textContent=mine.length+" đơn";$("myOrders").innerHTML=mine.length?mine.map(o=>`<div class="order-item"><div><b>${safe(o.service)}</b><small>${o.id} · ${new Date(o.time).toLocaleString("vi-VN")} · ID: ${safe(o.game)}</small></div><span class="status ${o.status}">${label(o.status)}</span></div>`).join(""):'<div class="empty">Bạn chưa có đơn hàng nào.</div>'}
-function renderAdmin(){let all=orders();$("totalOrders").textContent=all.length;$("pendingOrders").textContent=all.filter(o=>o.status==="pending").length;$("workingOrders").textContent=all.filter(o=>o.status==="working").length;$("doneOrders").textContent=all.filter(o=>o.status==="done").length;$("allOrders").innerHTML=all.slice().reverse().map(o=>`<tr><td>${o.id}</td><td>${safe(o.name)}<br>${safe(o.email)}</td><td>${safe(o.service)}<br>${safe(o.game)}</td><td>${money(o.price)}</td><td><select class="table-select" data-status="${o.id}">${["pending","working","done","cancel"].map(s=>`<option value="${s}" ${o.status===s?"selected":""}>${label(s)}</option>`)}</select></td></tr>`).join("")||'<tr><td colspan="5">Chưa có đơn hàng.</td></tr>';document.querySelectorAll("[data-status]").forEach(el=>el.onchange=()=>{let a=orders(),o=a.find(x=>x.id===el.dataset.status);o.status=el.value;save(KEY.orders,a);renderAdmin();renderMy()});$("priceEditor").innerHTML=services().map(s=>`<div class="price-edit"><span>${safe(s[2])}</span><span><input type="number" min="0" value="${s[3]}" data-price="${s[0]}">k <button data-save="${s[0]}">Lưu</button></span></div>`).join("");document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{let a=services(),s=a.find(x=>x[0]===b.dataset.save),v=Number(document.querySelector(`[data-price="${b.dataset.save}"]`).value);if(v<0||!Number.isFinite(v))return toast("Giá không hợp lệ");s[3]=v;save(KEY.services,a);renderServices();renderAdmin();toast("Đã lưu giá")})}
-$("loginBtn").onclick=()=>openAuth("login");$("registerBtn").onclick=()=>openAuth("register");$("logoutBtn").onclick=()=>{me=null;localStorage.removeItem(KEY.session);show();toast("Đã đăng xuất")};$("switchAuth").onclick=()=>openAuth(mode==="login"?"register":"login");document.querySelectorAll("[data-close]").forEach(x=>x.onclick=()=>closeModal(x.dataset.close));
-$("authForm").onsubmit=e=>{e.preventDefault();let email=$("emailInput").value.trim().toLowerCase(),pass=$("passwordInput").value,all=users();if(mode==="register"){let name=$("nameInput").value.trim();if(name.length<2)return $("authError").textContent="Tên cần ít nhất 2 ký tự";if(all.some(u=>u.email===email))return $("authError").textContent="Email đã được sử dụng";me={name,email,pass,role:"customer"};all.push(me);save(KEY.users,all)}else{me=all.find(u=>u.email===email&&u.pass===pass);if(!me)return $("authError").textContent="Email hoặc mật khẩu không đúng"}save(KEY.session,{email});closeModal("auth");show();toast("Xin chào "+me.name);$("account").scrollIntoView({behavior:"smooth"})};
-$("orderForm").onsubmit=e=>{e.preventDefault();let a=orders();a.push({id:"SC-"+Date.now().toString(36).toUpperCase(),email:me.email,name:me.name,service:chosen[2],price:chosen[3],game:$("gameId").value.trim(),note:$("note").value.trim(),status:"pending",time:Date.now()});save(KEY.orders,a);closeModal("order");renderMy();if(me.role==="admin")renderAdmin();toast("Đã gửi đơn thành công")};
-$("exportBtn").onclick=()=>{let a=orders();if(!a.length)return toast("Chưa có đơn");let rows=[["Ma don","Ten","Email","Dich vu","Gia","ID game","Ghi chu","Trang thai"],...a.map(o=>[o.id,o.name,o.email,o.service,o.price,o.game,o.note,label(o.status)])];let csv="\\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\n"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),aTag=document.createElement("a");aTag.href=url;aTag.download="schuun-orders.csv";aTag.click();URL.revokeObjectURL(url)};
-if(!localStorage.getItem(KEY.services))save(KEY.services,seed);if(!users().some(u=>u.email==="admin@schuun.local")){let a=users();a.push({name:"sChuun Admin",email:"admin@schuun.local",pass:"Admin123!",role:"admin"});save(KEY.users,a)}
-let session=read(KEY.session,null);if(session)me=users().find(u=>u.email===session.email)||null;renderServices();show();
+const STORAGE_KEY = "schuun_cart_v2";
+
+const services = [
+  ["egg1","COMBO TRỌN GÓI HOẶC LẺ","Thợ săn trứng Gà Mờ bậc III II I",29,"👑"],
+  ["egg2","COMBO TRỌN GÓI HOẶC LẺ","Thợ săn trứng Triển Vọng bậc III II I",29,"👑"],
+  ["egg3","COMBO TRỌN GÓI HOẶC LẺ","Thợ săn trứng Chuyên Nghiệp IV III II I",88,"👑"],
+  ["egg4","COMBO TRỌN GÓI HOẶC LẺ","Thợ săn trứng Lành Nghề bậc IV III II I",88,"👑"],
+  ["egg5","COMBO TRỌN GÓI HOẶC LẺ","Thợ săn trứng Kỳ Cựu bậc V IV III II I",139,"👑"],
+  ["egg6","COMBO TRỌN GÓI HOẶC LẺ","Thợ săn trứng Bậc Thầy bậc V IV III II I",159,"👑"],
+  ["night1","COMBO LẺ NGÀY","10 Ác mộng",38,"⭐"],
+  ["night2","COMBO LẺ NGÀY","10 Hỗn Mang",68,"⭐"],
+  ["night3","COMBO LẺ NGÀY","20 Hỗn Mang (Best seller)",119,"⭐"],
+  ["night4","COMBO LẺ NGÀY","50 Hỗn Mang",289,"⭐"],
+  ["care","COMBO CHĂM ẠC NGÀY","Combo chăm acc ngày (Best seller) · Chạy full thanh năng động ngày; chăm gia viên và hoàn thành 3 nhiệm vụ event gia viên ngày; trộm trứng 6 game Hỗn Mang",39,"⚡"],
+  ["coin","DỊCH VỤ KHÁC","FAM xu trứng 1M xu",19,"🪙"],
+  ["maze","DỊCH VỤ KHÁC","Vượt mê cung thử thách (1 mê cung)",8,"📍"],
+  ["green","DỊCH VỤ KHÁC","NHIỆM VỤ xanh lá phụ (1 nhiệm vụ)",8,"🍃"],
+  ["level","DỊCH VỤ KHÁC","Cày cấp độ từ Lv.1 đến Lv.50",99,"📈"],
+  ["holo","DỊCH VỤ KHÁC","Đánh Holo 4 sao (1 trận)",25,"⭐"]
+];
+
+const groups = {
+  "COMBO TRỌN GÓI HOẶC LẺ":"👑",
+  "COMBO LẺ NGÀY":"🎁",
+  "COMBO CHĂM ẠC NGÀY":"⚡",
+  "DỊCH VỤ KHÁC":"🌟"
+};
+
+const $ = id => document.getElementById(id);
+const money = n => Number(n).toLocaleString("vi-VN") + "k";
+const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[char]));
+
+let cart = loadCart();
+let toastTimer;
+
+function loadCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(saved) ? saved.filter(item =>
+      services.some(service => service[0] === item.id) &&
+      Number.isInteger(item.qty) && item.qty > 0
+    ) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCart() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+}
+
+function notify(message) {
+  $("toast").textContent = message;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2300);
+}
+
+function renderServices() {
+  $("serviceGroups").innerHTML = Object.entries(groups).map(([group, icon]) => {
+    const items = services.filter(service => service[1] === group);
+    if (!items.length) return "";
+    const wide = group.includes("CHĂM") || group === "DỊCH VỤ KHÁC" ? "wide" : "";
+    return `<article class="service-card ${wide}">
+      <div class="card-title">${icon}　${safe(group)}</div>
+      ${items.map(service => `<div class="service-row">
+        <span class="service-emoji">${service[4]}</span>
+        <span class="service-name">${safe(service[2])}</span>
+        <b class="price">${money(service[3])}</b>
+        <button class="order" type="button" data-add="${service[0]}">+ Thêm đơn hàng</button>
+      </div>`).join("")}
+    </article>`;
+  }).join("");
+
+  document.querySelectorAll("[data-add]").forEach(button => {
+    button.addEventListener("click", () => addToCart(button.dataset.add));
+  });
+}
+
+function addToCart(id) {
+  const existing = cart.find(item => item.id === id);
+  if (existing) existing.qty += 1;
+  else cart.push({ id, qty: 1 });
+  saveCart();
+  renderCart();
+  notify("Đã thêm dịch vụ vào đơn hàng");
+}
+
+function changeQuantity(id, amount) {
+  const item = cart.find(entry => entry.id === id);
+  if (!item) return;
+  item.qty += amount;
+  if (item.qty <= 0) cart = cart.filter(entry => entry.id !== id);
+  saveCart();
+  renderCart();
+}
+
+function removeItem(id) {
+  cart = cart.filter(item => item.id !== id);
+  saveCart();
+  renderCart();
+}
+
+function getTotals() {
+  const count = cart.reduce((sum, item) => sum + item.qty, 0);
+  const total = cart.reduce((sum, item) => {
+    const service = services.find(entry => entry[0] === item.id);
+    return sum + (service ? service[3] * item.qty : 0);
+  }, 0);
+  return { count, total };
+}
+
+function renderCart() {
+  const { count, total } = getTotals();
+  $("cartCount").textContent = count;
+  $("cartSummary").textContent = count ? `${count} dịch vụ đã chọn` : "Chưa có dịch vụ nào";
+  $("cartTotal").textContent = (total * 1000).toLocaleString("vi-VN") + "đ";
+
+  if (!cart.length) {
+    $("cartItems").innerHTML = '<div class="empty">Bạn chưa thêm dịch vụ nào. Hãy chọn dịch vụ ở bảng giá nhé!</div>';
+  } else {
+    $("cartItems").innerHTML = cart.map(item => {
+      const service = services.find(entry => entry[0] === item.id);
+      if (!service) return "";
+      return `<div class="cart-row">
+        <div class="cart-service"><b>${safe(service[2])}</b><small>${money(service[3])} / 1 dịch vụ</small></div>
+        <div class="quantity">
+          <button type="button" data-minus="${item.id}" aria-label="Giảm số lượng">−</button>
+          <strong>${item.qty}</strong>
+          <button type="button" data-plus="${item.id}" aria-label="Tăng số lượng">+</button>
+        </div>
+        <strong class="line-total">${money(service[3] * item.qty)}</strong>
+        <button class="remove" type="button" data-remove="${item.id}">Xóa</button>
+      </div>`;
+    }).join("");
+  }
+
+  document.querySelectorAll("[data-minus]").forEach(button =>
+    button.addEventListener("click", () => changeQuantity(button.dataset.minus, -1)));
+  document.querySelectorAll("[data-plus]").forEach(button =>
+    button.addEventListener("click", () => changeQuantity(button.dataset.plus, 1)));
+  document.querySelectorAll("[data-remove]").forEach(button =>
+    button.addEventListener("click", () => removeItem(button.dataset.remove)));
+  $("clearCart").disabled = cart.length === 0;
+}
+
+function buildOrderText() {
+  const { total } = getTotals();
+  const name = $("customerName").value.trim();
+  const contact = $("customerContact").value.trim();
+  const game = $("gameId").value.trim();
+  const note = $("note").value.trim();
+  const lines = cart.map(item => {
+    const service = services.find(entry => entry[0] === item.id);
+    return service ? `- ${service[2]} x${item.qty}: ${money(service[3] * item.qty)}` : "";
+  }).filter(Boolean);
+
+  return [
+    "YÊU CẦU ĐẶT DỊCH VỤ SCHUUN",
+    `Tên khách hàng: ${name}`,
+    `Liên hệ: ${contact}`,
+    `Tên nhân vật / ID game: ${game}`,
+    "",
+    "DỊCH VỤ ĐÃ CHỌN:",
+    ...lines,
+    "",
+    `TỔNG CỘNG: ${(total * 1000).toLocaleString("vi-VN")}đ`,
+    `Ghi chú: ${note || "Không có"}`
+  ].join("\n");
+}
+
+$("clearCart").addEventListener("click", () => {
+  cart = [];
+  saveCart();
+  renderCart();
+  notify("Đã xóa toàn bộ đơn hàng");
+});
+
+$("orderForm").addEventListener("submit", event => {
+  event.preventDefault();
+  if (!cart.length) {
+    notify("Bạn chưa thêm dịch vụ nào");
+    document.getElementById("services").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  const content = buildOrderText();
+  $("orderText").value = content;
+  $("formMessage").textContent = "Đã tạo nội dung đơn hàng. Hãy sao chép và gửi cho shop qua Zalo hoặc kênh liên hệ bạn chọn. Đơn chưa được gửi tự động.";
+  $("copyOrder").classList.add("ready");
+  $("orderText").classList.add("visible");
+  $("orderText").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+$("copyOrder").addEventListener("click", async () => {
+  const content = $("orderText").value;
+  if (!content) {
+    if (!cart.length) return notify("Bạn chưa thêm dịch vụ nào");
+    $("orderText").value = buildOrderText();
+  }
+  try {
+    await navigator.clipboard.writeText($("orderText").value);
+    notify("Đã sao chép nội dung đơn hàng");
+  } catch {
+    $("orderText").select();
+    document.execCommand("copy");
+    notify("Đã sao chép nội dung đơn hàng");
+  }
+});
+
+renderServices();
+renderCart();
