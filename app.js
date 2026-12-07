@@ -77,7 +77,7 @@ function renderServices() {
     if (!items.length) return "";
     const wide = group.includes("CHĂM") || group === "DỊCH VỤ KHÁC" ? "wide" : "";
     return `<article class="service-card ${wide}">
-      <div class="card-title">${icon}　${safe(group)}</div>
+      <div class="card-title">${icon} ${safe(group)}</div>
       ${items.map(service => `<div class="service-row">
         <span class="service-emoji">${service[4]}</span>
         <span class="service-name">${safe(service[2])}</span>
